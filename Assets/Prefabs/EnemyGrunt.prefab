@@ -1,5 +1,36 @@
 %YAML 1.1
 %TAG !u! tag:unity3d.com,2011:
+--- !u!1 &1210421177963300904
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 3096097346571034090}
+  m_Layer: 0
+  m_Name: GunL
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &3096097346571034090
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1210421177963300904}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: -0.39098173, y: 0, z: 0.97999996}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 6604694298057403974}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!1 &5999786580456041154
 GameObject:
   m_ObjectHideFlags: 0
@@ -33,6 +64,9 @@ Transform:
   m_ConstrainProportionsScale: 0
   m_Children:
   - {fileID: 3934880517778743077}
+  - {fileID: 7567971825657809006}
+  - {fileID: 3096097346571034090}
+  - {fileID: 8297916240946304857}
   m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!65 &4827386815665396444
@@ -54,8 +88,8 @@ BoxCollider:
   m_ProvidesContacts: 0
   m_Enabled: 1
   serializedVersion: 3
-  m_Size: {x: 1.5106113, y: 0.45318335, z: 1.53}
-  m_Center: {x: 1.9999998, y: 0.26657844, z: -1.4999999}
+  m_Size: {x: 1.5106113, y: 0.4531834, z: 1.53}
+  m_Center: {x: 0, y: 0, z: 0}
 --- !u!54 &7649251090852575754
 Rigidbody:
   m_ObjectHideFlags: 0
@@ -104,6 +138,70 @@ MonoBehaviour:
   shootEvery: 0
   bulletPrefab: {fileID: 2594607261175564266, guid: 9be398d68406b6add82fcc89483f2c82, type: 3}
   meteor: 0
+  muzzle: {fileID: 7567971825657809006}
+  visual: {fileID: 3934880517778743077}
+--- !u!1 &7445774753097635884
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 7567971825657809006}
+  m_Layer: 0
+  m_Name: Muzzle
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &7567971825657809006
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 7445774753097635884}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0.97999996}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 6604694298057403974}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!1 &8567750486326253776
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 8297916240946304857}
+  m_Layer: 0
+  m_Name: GunR
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &8297916240946304857
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 8567750486326253776}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0.39098173, y: 0, z: 0.97999996}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 6604694298057403974}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!1001 &3535670433799207118
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -114,31 +212,31 @@ PrefabInstance:
     m_Modifications:
     - target: {fileID: -8679921383154817045, guid: 521ec241e74cf13ae98e805886e5ffbc, type: 3}
       propertyPath: m_LocalScale.x
-      value: 0.88859487
+      value: 0.8885949
       objectReference: {fileID: 0}
     - target: {fileID: -8679921383154817045, guid: 521ec241e74cf13ae98e805886e5ffbc, type: 3}
       propertyPath: m_LocalScale.y
-      value: 0.88859487
+      value: 0.8885949
       objectReference: {fileID: 0}
     - target: {fileID: -8679921383154817045, guid: 521ec241e74cf13ae98e805886e5ffbc, type: 3}
       propertyPath: m_LocalScale.z
-      value: 0.88859487
+      value: 0.8885949
       objectReference: {fileID: 0}
     - target: {fileID: -8679921383154817045, guid: 521ec241e74cf13ae98e805886e5ffbc, type: 3}
       propertyPath: m_LocalPosition.x
-      value: 1.9999999
-      objectReference: {fileID: 0}
-    - target: {fileID: -8679921383154817045, guid: 521ec241e74cf13ae98e805886e5ffbc, type: 3}
-      propertyPath: m_LocalPosition.y
       value: 0
       objectReference: {fileID: 0}
     - target: {fileID: -8679921383154817045, guid: 521ec241e74cf13ae98e805886e5ffbc, type: 3}
+      propertyPath: m_LocalPosition.y
+      value: -0.26657847
+      objectReference: {fileID: 0}
+    - target: {fileID: -8679921383154817045, guid: 521ec241e74cf13ae98e805886e5ffbc, type: 3}
       propertyPath: m_LocalPosition.z
-      value: -1.4999999
+      value: 0
       objectReference: {fileID: 0}
     - target: {fileID: -8679921383154817045, guid: 521ec241e74cf13ae98e805886e5ffbc, type: 3}
       propertyPath: m_LocalRotation.w
-      value: -0.00000004371139
+      value: 1
       objectReference: {fileID: 0}
     - target: {fileID: -8679921383154817045, guid: 521ec241e74cf13ae98e805886e5ffbc, type: 3}
       propertyPath: m_LocalRotation.x
@@ -146,7 +244,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: -8679921383154817045, guid: 521ec241e74cf13ae98e805886e5ffbc, type: 3}
       propertyPath: m_LocalRotation.y
-      value: 1
+      value: 0
       objectReference: {fileID: 0}
     - target: {fileID: -8679921383154817045, guid: 521ec241e74cf13ae98e805886e5ffbc, type: 3}
       propertyPath: m_LocalRotation.z
