@@ -35,3 +35,6 @@ sysinfo.txt
 *.aab
 *.unitypackage
 crashlytics-buildid.txt
+
+# Lokální kopie URP balíčků (nepatří do gitu)
+/LocalPackages/

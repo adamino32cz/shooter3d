@@ -14,6 +14,9 @@
     "com.unity.modules.unitywebrequest": "1.0.0",
     "com.unity.modules.screencapture": "1.0.0",
     "com.unity.modules.imageconversion": "1.0.0",
-    "com.unity.render-pipelines.universal": "14.0.12"
+    "com.unity.render-pipelines.universal": "file:../LocalPackages/com.unity.render-pipelines.universal",
+    "com.unity.render-pipelines.core": "file:../LocalPackages/com.unity.render-pipelines.core",
+    "com.unity.render-pipelines.universal-config": "file:../LocalPackages/com.unity.render-pipelines.universal-config",
+    "com.unity.shadergraph": "file:../LocalPackages/com.unity.shadergraph"
   }
 }

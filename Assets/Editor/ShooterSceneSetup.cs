@@ -310,8 +310,7 @@ public static class ShooterSceneSetup
 
     static Font UiFont()
     {
-        return Resources.GetBuiltinResource<Font>("Arial.ttf")
-            ?? Resources.GetBuiltinResource<Font>("LegacyRuntime.ttf");
+        return Resources.GetBuiltinResource<Font>("LegacyRuntime.ttf");
     }
 
     static Text Label(Transform parent, string name, string text, Vector2 anchorMin, Vector2 anchorMax, Vector2 pivot, Vector2 pos, int size, Color color, TextAnchor align, FontStyle style = FontStyle.Bold)
