@@ -30,14 +30,21 @@ public static class ShooterSceneSetup
         var playerBullet = MakeBulletPrefab("PlayerBullet", matLaser, true);
         var enemyBullet = MakeBulletPrefab("EnemyBullet", matLaserRed, false);
 
-        var playerPf = MakeCraftPrefab("craft_speederA", "PlayerShip", 2.0f, true, matPlayer, playerBullet, matShield);
-        var gruntPf = MakeCraftPrefab("craft_speederB", "EnemyGrunt", 1.8f, false, matEnemy, enemyBullet, null);
-        var zigPf = MakeCraftPrefab("craft_speederC", "EnemyZig", 1.8f, false, matEnemy2, enemyBullet, null);
-        var tankPf = MakeCraftPrefab("craft_cargoA", "EnemyTank", 2.2f, false, matEnemy, enemyBullet, null);
-        var shootPf = MakeCraftPrefab("craft_miner", "EnemyShooter", 2.0f, false, matEnemy, enemyBullet, null);
-        var divePf = MakeCraftPrefab("craft_racer", "EnemyDive", 1.7f, false, matEnemy2, enemyBullet, null);
-        var metPf = MakeCraftPrefab("meteor_detailed", "EnemyMeteor", 2.0f, false, matMeteor, null, null);
-        var ufoPf = MakeCraftPrefab("craft_speederD", "EnemyUfo", 2.6f, false, matEnemy, enemyBullet, null);
+        var matBurst = Unlit("MatBurst", new Color(1.6f, 0.7f, 0.25f));
+        var matFlash = Unlit("MatFlash", new Color(1.5f, 1.4f, 0.8f));
+        var matTrail = Unlit("MatTrail", new Color(0.35f, 0.85f, 1.4f, 0.7f));
+        var matNebula = Unlit("MatNebula", new Color(0.18f, 0.08f, 0.32f, 0.55f));
+
+        var playerPf = MakeCraftPrefab("craft_speederA", "PlayerShip", 2.0f, true, matPlayer, playerBullet, matShield, matTrail);
+        var gruntPf = MakeCraftPrefab("craft_speederB", "EnemyGrunt", 1.8f, false, matEnemy, enemyBullet, null, null);
+        var zigPf = MakeCraftPrefab("craft_speederC", "EnemyZig", 1.8f, false, matEnemy2, enemyBullet, null, null);
+        var tankPf = MakeCraftPrefab("craft_cargoA", "EnemyTank", 2.2f, false, matEnemy, enemyBullet, null, null);
+        var shootPf = MakeCraftPrefab("craft_miner", "EnemyShooter", 2.0f, false, matEnemy, enemyBullet, null, null);
+        var divePf = MakeCraftPrefab("craft_racer", "EnemyDive", 1.7f, false, matEnemy2, enemyBullet, null, null);
+        var metPf = MakeCraftPrefab("meteor_detailed", "EnemyMeteor", 2.0f, false, matMeteor, null, null, null);
+        var ufoPf = MakeCraftPrefab("craft_speederD", "EnemyUfo", 2.6f, false, matEnemy, enemyBullet, null, null);
+        var strafePf = MakeCraftPrefab("craft_racer", "EnemyStrafe", 1.6f, false, matEnemy, enemyBullet, null, null);
+        var swarmPf = MakeCraftPrefab("meteor", "EnemySwarm", 0.9f, false, matMeteor, null, null, null);
 
         // Environment
         var lightGo = new GameObject("Sun");
@@ -69,6 +76,7 @@ public static class ShooterSceneSetup
         Object.DestroyImmediate(floor.GetComponent<Collider>());
 
         MakeStars(matStar);
+        MakeBackdrop(matNebula);
 
         var camGo = new GameObject("Main Camera");
         camGo.tag = "MainCamera";
@@ -94,7 +102,10 @@ public static class ShooterSceneSetup
         gm.player = ship;
         gm.playerBullet = playerBullet;
         gm.enemyBullet = enemyBullet;
-        gm.enemyPrefabs = new[] { gruntPf, zigPf, tankPf, shootPf, divePf, metPf, ufoPf };
+        gm.enemyPrefabs = new[] { gruntPf, zigPf, tankPf, shootPf, divePf, metPf, ufoPf, strafePf, swarmPf };
+        var fx = gmGo.AddComponent<Fx>();
+        fx.burstMat = matBurst;
+        fx.flashMat = matFlash;
         var demo = gmGo.AddComponent<AutoDemo>();
         demo.player = ship;
 
@@ -170,27 +181,44 @@ public static class ShooterSceneSetup
 
     static GameObject MakeBulletPrefab(string name, Material mat, bool fromPlayer)
     {
-        var go = GameObject.CreatePrimitive(PrimitiveType.Capsule);
-        go.name = name;
-        go.transform.localScale = new Vector3(0.12f, 0.32f, 0.12f);
-        go.transform.rotation = Quaternion.Euler(90f, 0f, 0f);
-        Object.DestroyImmediate(go.GetComponent<CapsuleCollider>());
+        var go = new GameObject(name);
         var col = go.AddComponent<SphereCollider>();
         col.isTrigger = true;
-        col.radius = 0.6f;
+        col.radius = 0.22f;
         var rb = go.AddComponent<Rigidbody>();
         rb.isKinematic = true;
         rb.useGravity = false;
-        go.GetComponent<Renderer>().sharedMaterial = mat;
         var pr = go.AddComponent<Projectile>();
         pr.fromPlayer = fromPlayer;
+        // Mesh is a child stretched along +Z so LookRotation(velocity) keeps the bolt flying straight.
+        var mesh = GameObject.CreatePrimitive(PrimitiveType.Cube);
+        mesh.name = "Bolt";
+        mesh.transform.SetParent(go.transform, false);
+        mesh.transform.localPosition = Vector3.zero;
+        mesh.transform.localRotation = Quaternion.identity;
+        mesh.transform.localScale = new Vector3(0.09f, 0.09f, 0.85f);
+        Object.DestroyImmediate(mesh.GetComponent<Collider>());
+        mesh.GetComponent<Renderer>().sharedMaterial = mat;
         var path = "Assets/Prefabs/" + name + ".prefab";
         var pf = PrefabUtility.SaveAsPrefabAsset(go, path);
         Object.DestroyImmediate(go);
         return pf;
     }
 
-    static GameObject MakeCraftPrefab(string model, string prefabName, float size, bool player, Material tint, GameObject bullet, Material shieldMat)
+    static Bounds WorldBounds(GameObject go)
+    {
+        var rends = go.GetComponentsInChildren<Renderer>();
+        var bounds = new Bounds(go.transform.position, Vector3.zero);
+        bool any = false;
+        foreach (var r in rends)
+        {
+            if (!any) { bounds = r.bounds; any = true; }
+            else bounds.Encapsulate(r.bounds);
+        }
+        return bounds;
+    }
+
+    static GameObject MakeCraftPrefab(string model, string prefabName, float size, bool player, Material tint, GameObject bullet, Material shieldMat, Material trailMat)
     {
         var modelPath = "Assets/Models/KenneySpaceKit/" + model + ".fbx";
         var src = AssetDatabase.LoadAssetAtPath<GameObject>(modelPath);
@@ -200,21 +228,13 @@ public static class ShooterSceneSetup
             var vis = (GameObject)PrefabUtility.InstantiatePrefab(src);
             vis.name = "Model";
             vis.transform.SetParent(root.transform, false);
-            // Kenney crafts usually face +Z or -Z; flip so nose points +Z (dopředu).
             vis.transform.localRotation = Quaternion.identity;
-            // Normalize size from renderer bounds
-            var bounds = new Bounds(vis.transform.position, Vector3.zero);
-            bool any = false;
-            foreach (var r in vis.GetComponentsInChildren<Renderer>())
-            {
-                if (!any) { bounds = r.bounds; any = true; }
-                else bounds.Encapsulate(r.bounds);
-            }
-            if (any)
-            {
-                float m = Mathf.Max(bounds.size.x, Mathf.Max(bounds.size.y, bounds.size.z));
-                if (m > 0.01f) vis.transform.localScale = vis.transform.localScale * (size / m);
-            }
+            var bounds = WorldBounds(vis);
+            float m = Mathf.Max(bounds.size.x, Mathf.Max(bounds.size.y, bounds.size.z));
+            if (m > 0.01f) vis.transform.localScale = vis.transform.localScale * (size / m);
+            // Center the mesh on the root so the nose sits on +Z and guns line up with the muzzle.
+            bounds = WorldBounds(vis);
+            vis.transform.localPosition -= new Vector3(bounds.center.x, bounds.center.y, bounds.center.z);
             if (tint != null)
             {
                 foreach (var r in vis.GetComponentsInChildren<Renderer>())
@@ -239,14 +259,27 @@ public static class ShooterSceneSetup
         rb.isKinematic = true;
         rb.useGravity = false;
 
+        var fitted = WorldBounds(root);
+        var muz = new GameObject("Muzzle");
+        muz.transform.SetParent(root.transform, false);
+        // A bit past the actual nose so the bolt clears the mesh.
+        muz.transform.localPosition = new Vector3(0f, fitted.center.y * 0.15f, fitted.max.z + 0.08f);
+
+        var gunL = new GameObject("GunL");
+        gunL.transform.SetParent(root.transform, false);
+        gunL.transform.localPosition = new Vector3(-Mathf.Max(0.18f, fitted.size.x * 0.22f), muz.transform.localPosition.y, muz.transform.localPosition.z);
+        var gunR = new GameObject("GunR");
+        gunR.transform.SetParent(root.transform, false);
+        gunR.transform.localPosition = new Vector3(Mathf.Max(0.18f, fitted.size.x * 0.22f), muz.transform.localPosition.y, muz.transform.localPosition.z);
+
         if (player)
         {
             var ps = root.AddComponent<PlayerShip>();
             ps.bulletPrefab = bullet;
-            var muz = new GameObject("Muzzle");
-            muz.transform.SetParent(root.transform, false);
-            muz.transform.localPosition = new Vector3(0f, 0.15f, size * 0.55f);
             ps.muzzle = muz.transform;
+            ps.guns = new[] { gunL.transform, gunR.transform };
+            var visT = root.transform.Find("Model");
+            if (visT) ps.visual = visT;
             if (shieldMat != null)
             {
                 var sh = GameObject.CreatePrimitive(PrimitiveType.Sphere);
@@ -258,11 +291,35 @@ public static class ShooterSceneSetup
                 sh.SetActive(false);
                 ps.shieldFx = sh;
             }
+            var eng = new GameObject("Engine");
+            eng.transform.SetParent(root.transform, false);
+            eng.transform.localPosition = new Vector3(0f, fitted.center.y * 0.1f, fitted.min.z - 0.05f);
+            var tr = eng.AddComponent<TrailRenderer>();
+            tr.time = 0.28f;
+            tr.startWidth = 0.28f;
+            tr.endWidth = 0.01f;
+            tr.minVertexDistance = 0.05f;
+            tr.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
+            tr.receiveShadows = false;
+            if (trailMat != null)
+            {
+                tr.sharedMaterial = trailMat;
+                tr.startColor = new Color(0.45f, 0.95f, 1.4f, 0.9f);
+                tr.endColor = new Color(0.2f, 0.4f, 1f, 0f);
+            }
+            var glow = eng.AddComponent<Light>();
+            glow.type = LightType.Point;
+            glow.range = 3.2f;
+            glow.intensity = 1.1f;
+            glow.color = new Color(0.4f, 0.8f, 1.3f);
         }
         else
         {
             var es = root.AddComponent<EnemyShip>();
             es.bulletPrefab = bullet;
+            es.muzzle = muz.transform;
+            var visT = root.transform.Find("Model");
+            if (visT) es.visual = visT;
         }
 
         var path = "Assets/Prefabs/" + prefabName + ".prefab";
@@ -291,20 +348,50 @@ public static class ShooterSceneSetup
     static void MakeStars(Material mat)
     {
         var root = new GameObject("Stars");
+        root.AddComponent<Starfield>();
         var rng = new System.Random(42);
-        for (int i = 0; i < 140; i++)
+        for (int i = 0; i < 280; i++)
         {
             var s = GameObject.CreatePrimitive(PrimitiveType.Sphere);
             s.name = "star";
             s.transform.SetParent(root.transform, false);
-            float x = (float)(rng.NextDouble() * 80 - 40);
-            float y = (float)(rng.NextDouble() * 30 - 5);
-            float z = (float)(rng.NextDouble() * 80 - 20);
+            float x = (float)(rng.NextDouble() * 84 - 42);
+            float y = (float)(rng.NextDouble() * 36 - 6);
+            float z = (float)(rng.NextDouble() * 120 - 30);
             s.transform.position = new Vector3(x, y, z);
-            float sc = (float)(0.04 + rng.NextDouble() * 0.12);
+            float sc = (float)(0.03 + rng.NextDouble() * 0.14);
+            if (i % 17 == 0) sc *= 1.8f;
             s.transform.localScale = Vector3.one * sc;
             s.GetComponent<Renderer>().sharedMaterial = mat;
             Object.DestroyImmediate(s.GetComponent<Collider>());
+        }
+    }
+
+    static void MakeBackdrop(Material mat)
+    {
+        // Soft nebula planes far behind the playfield.
+        var root = new GameObject("Nebula");
+        for (int i = 0; i < 3; i++)
+        {
+            var q = GameObject.CreatePrimitive(PrimitiveType.Quad);
+            q.name = "cloud";
+            q.transform.SetParent(root.transform, false);
+            q.transform.position = new Vector3(i * 18f - 18f, 8f + i * 3f, 70f + i * 8f);
+            q.transform.localScale = new Vector3(40f + i * 10f, 22f + i * 6f, 1f);
+            q.transform.rotation = Quaternion.Euler(-8f, 12f * (i - 1), 8f * i);
+            Object.DestroyImmediate(q.GetComponent<Collider>());
+            q.GetComponent<Renderer>().sharedMaterial = mat;
+        }
+        var floor = GameObject.Find("Floor");
+        if (floor)
+        {
+            // Keep a faint playfield but push it darker so space reads behind it.
+            var r = floor.GetComponent<Renderer>();
+            if (r && r.sharedMaterial)
+            {
+                var c = new Color(0.06f, 0.05f, 0.12f);
+                if (r.sharedMaterial.HasProperty("_BaseColor")) r.sharedMaterial.SetColor("_BaseColor", c);
+            }
         }
     }
 

@@ -2,7 +2,7 @@ using UnityEngine;
 
 public class EnemyShip : MonoBehaviour
 {
-    public enum Kind { Grunt, Zig, Tank, Shooter, Dive, Meteor, Ufo }
+    public enum Kind { Grunt, Zig, Tank, Shooter, Dive, Meteor, Ufo, Strafe, Swarm }
 
     public Kind kind;
     public float hp = 1f;
@@ -13,6 +13,8 @@ public class EnemyShip : MonoBehaviour
     public float shootEvery;
     public GameObject bulletPrefab;
     public bool meteor;
+    public Transform muzzle;
+    public Transform visual;
 
     float _originX;
     float _phase;
@@ -20,13 +22,31 @@ public class EnemyShip : MonoBehaviour
     float _shootT;
     int _dir = 1;
     bool _diving;
+    Renderer[] _renderers;
+
+    void Awake()
+    {
+        _renderers = GetComponentsInChildren<Renderer>();
+        if (!visual)
+        {
+            var t = transform.Find("Model");
+            if (t) visual = t;
+        }
+        if (!muzzle)
+        {
+            var t = transform.Find("Muzzle");
+            if (t) muzzle = t;
+        }
+    }
 
     public void Init(Kind k, float hpMul, float spMul)
     {
         kind = k;
         _originX = transform.position.x;
         _phase = Random.Range(0f, Mathf.PI * 2f);
-        _dir = Random.value < 0.5f ? -1 : 1;
+        _dir = transform.position.x >= 0f ? -1 : 1;
+        if (k != Kind.Strafe) _dir = Random.value < 0.5f ? -1 : 1;
+        meteor = false;
         switch (k)
         {
             case Kind.Grunt:   hp = 1; speed = 6f;  score = 10; coins = 1; shootEvery = 0; break;
@@ -36,6 +56,8 @@ public class EnemyShip : MonoBehaviour
             case Kind.Dive:    hp = 1; speed = 9f;  score = 20; coins = 1; shootEvery = 0; break;
             case Kind.Meteor:  hp = 3; speed = 5.5f; score = 16; coins = 2; meteor = true; break;
             case Kind.Ufo:     hp = 12; speed = 7f; score = 150; coins = 8; shootEvery = 0.7f; break;
+            case Kind.Strafe:  hp = 2; speed = 8.5f; score = 22; coins = 2; shootEvery = 1.1f; break;
+            case Kind.Swarm:   hp = 1; speed = 8f;  score = 8;  coins = 1; shootEvery = 0; meteor = true; break;
         }
         hp = Mathf.Max(1f, Mathf.Round(hp * hpMul));
         maxHp = hp;
@@ -57,10 +79,16 @@ public class EnemyShip : MonoBehaviour
                 if (p.x < -10f || p.x > 10f) _dir *= -1;
             }
         }
+        else if (kind == Kind.Strafe)
+        {
+            p.x += _dir * speed * Time.deltaTime;
+            p.z -= speed * 0.28f * Time.deltaTime;
+            if (p.x < -13f || p.x > 13f) _dir *= -1;
+        }
         else if (meteor)
         {
             p.z -= speed * Time.deltaTime;
-            p.x += Mathf.Sin(_phase + _age) * 1.4f * Time.deltaTime;
+            p.x += Mathf.Sin(_phase + _age) * (kind == Kind.Swarm ? 2.4f : 1.4f) * Time.deltaTime;
             transform.Rotate(20f * Time.deltaTime, 40f * Time.deltaTime, 10f * Time.deltaTime);
         }
         else if (kind == Kind.Zig)
@@ -88,7 +116,8 @@ public class EnemyShip : MonoBehaviour
         transform.position = p;
         if (!meteor)
         {
-            Vector3 face = kind == Kind.Ufo ? new Vector3(-_dir, 0f, 0f) : Vector3.back;
+            Vector3 face = kind == Kind.Ufo ? new Vector3(_dir, 0f, 0f) : Vector3.back;
+            if (kind == Kind.Strafe) face = new Vector3(_dir, 0f, -0.4f);
             if (kind == Kind.Dive && GameManager.I && GameManager.I.player)
             {
                 face = GameManager.I.player.transform.position - p;
@@ -121,7 +150,7 @@ public class EnemyShip : MonoBehaviour
     void Shoot()
     {
         if (!bulletPrefab || GameManager.I.player == null) return;
-        var origin = transform.position + Vector3.back * 0.8f;
+        var origin = muzzle ? muzzle.position : transform.position + transform.forward * 0.8f;
         var dir = (GameManager.I.player.transform.position - origin);
         dir.y = 0;
         if (dir.sqrMagnitude < 0.01f) dir = Vector3.back;
@@ -131,18 +160,21 @@ public class EnemyShip : MonoBehaviour
         {
             var d = dir;
             if (shots == 3) d = Quaternion.Euler(0f, (i - 1) * 12f, 0f) * dir;
-            var go = Instantiate(bulletPrefab, origin, Quaternion.LookRotation(d));
+            var go = Instantiate(bulletPrefab, origin, Quaternion.LookRotation(d, Vector3.up));
             var pr = go.GetComponent<Projectile>();
             pr.velocity = d * (kind == Kind.Ufo ? 16f : 14f);
             pr.fromPlayer = false;
+            if (Fx.I) Fx.I.MuzzleFlash(origin, d, new Color(1.3f, 0.35f, 0.2f), 0.16f, 0.06f);
         }
     }
 
     public void Hit(float dmg)
     {
         hp -= dmg;
+        if (Fx.I) Fx.I.HitFlash(_renderers);
         if (hp <= 0f)
         {
+            if (Fx.I) Fx.I.Explosion(transform.position, meteor ? new Color(1f, 0.7f, 0.3f) : new Color(1f, 0.45f, 0.2f), meteor ? 16 : 12);
             GameManager.I.OnEnemyKilled(this);
             Destroy(gameObject);
         }
@@ -156,6 +188,7 @@ public class EnemyShip : MonoBehaviour
             p.Hit();
             if (kind != Kind.Ufo)
             {
+                if (Fx.I) Fx.I.Explosion(transform.position, new Color(1f, 0.45f, 0.2f), 12);
                 GameManager.I.OnEnemyKilled(this);
                 Destroy(gameObject);
             }
@@ -164,6 +197,7 @@ public class EnemyShip : MonoBehaviour
                 hp -= 2f;
                 if (hp <= 0f)
                 {
+                    if (Fx.I) Fx.I.Explosion(transform.position, new Color(1f, 0.45f, 0.2f), 18);
                     GameManager.I.OnEnemyKilled(this);
                     Destroy(gameObject);
                 }

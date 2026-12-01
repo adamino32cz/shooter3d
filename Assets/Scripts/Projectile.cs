@@ -7,13 +7,25 @@ public class Projectile : MonoBehaviour
     public bool fromPlayer;
     public float life = 3f;
 
+    void Start()
+    {
+        Align();
+    }
+
     void Update()
     {
         transform.position += velocity * Time.deltaTime;
+        Align();
         life -= Time.deltaTime;
         if (life <= 0f) Destroy(gameObject);
         if (Mathf.Abs(transform.position.z) > 80f || Mathf.Abs(transform.position.x) > 40f)
             Destroy(gameObject);
+    }
+
+    void Align()
+    {
+        if (velocity.sqrMagnitude > 0.0001f)
+            transform.rotation = Quaternion.LookRotation(velocity.normalized, Vector3.up);
     }
 
     void OnTriggerEnter(Collider other)

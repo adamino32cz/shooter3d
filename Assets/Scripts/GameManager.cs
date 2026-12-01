@@ -159,55 +159,104 @@ public class GameManager : MonoBehaviour
         _spawning = true;
         float hpMul = 1f + Mathf.Max(0, n - 1) * 0.12f;
         float spMul = 1f + Mathf.Max(0, n - 1) * 0.06f;
+        int pattern = n <= 6 ? n : 3 + ((n - 3) % 6);
         if (n == 1)
         {
-            for (int i = 0; i < 5; i++)
+            // V formation
+            var xs = new[] { 0f, -2.4f, 2.4f, -4.8f, 4.8f, -7.2f, 7.2f };
+            var zs = new[] { 30f, 32.2f, 32.2f, 34.4f, 34.4f, 36.6f, 36.6f };
+            for (int i = 0; i < xs.Length; i++)
             {
-                yield return new WaitForSeconds(0.35f * (i == 0 ? 0 : 1));
-                Spawn(EnemyShip.Kind.Grunt, new Vector3(-8f + i * 4f, 0f, 32f), hpMul, spMul);
+                if (i > 0) yield return new WaitForSeconds(0.16f);
+                Spawn(EnemyShip.Kind.Grunt, new Vector3(xs[i], 0f, zs[i]), hpMul, spMul);
             }
         }
         else if (n == 2)
         {
-            for (int i = 0; i < 8; i++)
+            for (int row = 0; row < 2; row++)
             {
-                yield return new WaitForSeconds(0.28f);
-                Spawn(EnemyShip.Kind.Zig, new Vector3(-10f + (i % 8) * (20f / 7f), 0f, 32f), hpMul, spMul);
+                for (int i = 0; i < 6; i++)
+                {
+                    yield return new WaitForSeconds(0.14f);
+                    Spawn(EnemyShip.Kind.Zig, new Vector3(-10f + i * 4f, 0f, 32f + row * 5f), hpMul, spMul);
+                }
             }
         }
-        else if (n % 5 == 0)
+        else if (pattern == 3)
         {
-            Spawn(EnemyShip.Kind.Ufo, new Vector3(0f, 0f, 34f), hpMul, spMul);
-            for (int i = 0; i < 4; i++)
+            for (int i = 0; i < 8 + n / 2; i++)
             {
-                yield return new WaitForSeconds(0.3f);
-                Spawn(EnemyShip.Kind.Shooter, new Vector3(-9f + i * 6f, 0f, 32f), hpMul, spMul);
+                yield return new WaitForSeconds(0.12f);
+                Spawn(i % 3 == 2 ? EnemyShip.Kind.Meteor : EnemyShip.Kind.Swarm,
+                    new Vector3(Random.Range(-10f, 10f), 0f, 34f + (i % 4) * 2f), hpMul, spMul);
             }
-        }
-        else if (n % 3 == 0)
-        {
             for (int i = 0; i < 5; i++)
             {
-                yield return new WaitForSeconds(0.3f);
-                Spawn(EnemyShip.Kind.Meteor, new Vector3(Random.Range(-10f, 10f), 0f, 34f), hpMul, spMul);
+                yield return new WaitForSeconds(0.18f);
+                Spawn(EnemyShip.Kind.Grunt, new Vector3(-8f + i * 4f, 0f, 32f), hpMul, spMul);
+            }
+        }
+        else if (pattern == 4)
+        {
+            Spawn(EnemyShip.Kind.Tank, new Vector3(0f, 0f, 34f), hpMul, spMul);
+            for (int i = 0; i < 6; i++)
+            {
+                yield return new WaitForSeconds(0.2f);
+                float side = i % 2 == 0 ? -12.5f : 12.5f;
+                Spawn(EnemyShip.Kind.Strafe, new Vector3(side, 0f, 18f + (i / 2) * 5f), hpMul, spMul);
             }
             for (int i = 0; i < 4; i++)
             {
-                yield return new WaitForSeconds(0.25f);
-                Spawn(EnemyShip.Kind.Grunt, new Vector3(Random.Range(-10f, 10f), 0f, 32f), hpMul, spMul);
+                yield return new WaitForSeconds(0.15f);
+                Spawn(EnemyShip.Kind.Zig, new Vector3(-6f + i * 4f, 0f, 32f), hpMul, spMul);
+            }
+        }
+        else if (pattern == 5)
+        {
+            Spawn(EnemyShip.Kind.Ufo, new Vector3(0f, 0f, 34f), hpMul, spMul);
+            for (int i = 0; i < 6; i++)
+            {
+                yield return new WaitForSeconds(0.2f);
+                Spawn(EnemyShip.Kind.Shooter, new Vector3(-10f + i * 4f, 0f, 32f), hpMul, spMul);
+            }
+            for (int i = 0; i < 4; i++)
+            {
+                yield return new WaitForSeconds(0.16f);
+                Spawn(EnemyShip.Kind.Dive, new Vector3(-9f + i * 6f, 0f, 36f), hpMul, spMul);
+            }
+        }
+        else if (pattern == 6)
+        {
+            // wall then divers
+            int wall = Mathf.Min(9, 6 + n / 3);
+            for (int i = 0; i < wall; i++)
+            {
+                yield return new WaitForSeconds(0.1f);
+                var k = i % 4 == 3 ? EnemyShip.Kind.Tank : EnemyShip.Kind.Grunt;
+                Spawn(k, new Vector3(-12f + i * (24f / Mathf.Max(1, wall - 1)), 0f, 33f), hpMul, spMul);
+            }
+            yield return new WaitForSeconds(0.6f);
+            for (int i = 0; i < 6; i++)
+            {
+                yield return new WaitForSeconds(0.14f);
+                Spawn(EnemyShip.Kind.Dive, new Vector3(-10f + (i % 6) * 4f, 0f, 36f), hpMul, spMul);
             }
         }
         else
         {
-            var roster = n >= 7
-                ? new[] { EnemyShip.Kind.Grunt, EnemyShip.Kind.Zig, EnemyShip.Kind.Shooter, EnemyShip.Kind.Tank, EnemyShip.Kind.Dive }
-                : new[] { EnemyShip.Kind.Grunt, EnemyShip.Kind.Zig, EnemyShip.Kind.Shooter, EnemyShip.Kind.Tank, EnemyShip.Kind.Dive };
-            int count = Mathf.Min(6 + n, 14);
+            var roster = new[]
+            {
+                EnemyShip.Kind.Grunt, EnemyShip.Kind.Zig, EnemyShip.Kind.Shooter,
+                EnemyShip.Kind.Tank, EnemyShip.Kind.Dive, EnemyShip.Kind.Strafe, EnemyShip.Kind.Swarm
+            };
+            int count = Mathf.Min(10 + n * 2, 24);
             for (int i = 0; i < count; i++)
             {
-                yield return new WaitForSeconds(0.22f);
+                yield return new WaitForSeconds(0.12f);
                 var k = roster[i % roster.Length];
-                Spawn(k, new Vector3(-10f + (i % 6) * 4f, 0f, 32f), hpMul, spMul);
+                int col = i % 8;
+                int row = i / 8;
+                Spawn(k, new Vector3(-10.5f + col * 3f, 0f, 32f + row * 4.5f), hpMul, spMul);
             }
         }
         _spawning = false;
