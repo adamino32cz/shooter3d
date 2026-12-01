@@ -86,6 +86,20 @@ public class EnemyShip : MonoBehaviour
             p.z -= speed * Time.deltaTime;
         }
         transform.position = p;
+        if (!meteor)
+        {
+            Vector3 face = kind == Kind.Ufo ? new Vector3(-_dir, 0f, 0f) : Vector3.back;
+            if (kind == Kind.Dive && GameManager.I && GameManager.I.player)
+            {
+                face = GameManager.I.player.transform.position - p;
+                face.y = 0f;
+            }
+            if (face.sqrMagnitude > 0.0001f)
+            {
+                var want = Quaternion.LookRotation(face.normalized, Vector3.up);
+                transform.rotation = Quaternion.Slerp(transform.rotation, want, 1f - Mathf.Exp(-8f * Time.deltaTime));
+            }
+        }
 
         if (shootEvery > 0f && p.z < 28f && p.z > -4f)
         {

@@ -24,7 +24,7 @@ public static class ShooterSceneSetup
         var matLaser = Unlit("MatLaser", new Color(0.4f, 0.9f, 1.4f));
         var matLaserRed = Unlit("MatLaserRed", new Color(1.4f, 0.35f, 0.25f));
         var matStar = Unlit("MatStar", Color.white);
-        var matFloor = Lit("MatFloor", new Color(0.05f, 0.04f, 0.1f), 0f);
+        var matFloor = Lit("MatFloor", new Color(0.10f, 0.09f, 0.18f), 0f);
         var matShield = Unlit("MatShield", new Color(0.3f, 1f, 0.55f, 0.28f));
 
         var playerBullet = MakeBulletPrefab("PlayerBullet", matLaser, true);
@@ -43,23 +43,23 @@ public static class ShooterSceneSetup
         var lightGo = new GameObject("Sun");
         var sun = lightGo.AddComponent<Light>();
         sun.type = LightType.Directional;
-        sun.intensity = 1.15f;
-        sun.color = new Color(0.85f, 0.9f, 1f);
+        sun.intensity = 1.7f;
+        sun.color = new Color(0.95f, 0.95f, 1f);
         sun.shadows = LightShadows.Soft;
         lightGo.transform.rotation = Quaternion.Euler(42f, -25f, 0f);
         var fillGo = new GameObject("Fill");
         var fill = fillGo.AddComponent<Light>();
         fill.type = LightType.Directional;
-        fill.intensity = 0.28f;
+        fill.intensity = 0.55f;
         fill.color = new Color(0.5f, 0.4f, 0.8f);
         fill.shadows = LightShadows.None;
         fillGo.transform.rotation = Quaternion.Euler(20f, 140f, 0f);
         RenderSettings.ambientMode = AmbientMode.Flat;
-        RenderSettings.ambientLight = new Color(0.08f, 0.07f, 0.14f);
+        RenderSettings.ambientLight = new Color(0.20f, 0.18f, 0.32f);
         RenderSettings.fog = true;
         RenderSettings.fogColor = new Color(0.04f, 0.03f, 0.08f);
         RenderSettings.fogMode = FogMode.Exponential;
-        RenderSettings.fogDensity = 0.012f;
+        RenderSettings.fogDensity = 0.005f;
 
         var floor = GameObject.CreatePrimitive(PrimitiveType.Plane);
         floor.name = "Floor";
@@ -201,7 +201,7 @@ public static class ShooterSceneSetup
             vis.name = "Model";
             vis.transform.SetParent(root.transform, false);
             // Kenney crafts usually face +Z or -Z; flip so nose points +Z (dopředu).
-            vis.transform.localRotation = Quaternion.Euler(0f, player ? 0f : 180f, 0f);
+            vis.transform.localRotation = Quaternion.identity;
             // Normalize size from renderer bounds
             var bounds = new Bounds(vis.transform.position, Vector3.zero);
             bool any = false;

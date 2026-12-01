@@ -101,7 +101,11 @@ public class GameManager : MonoBehaviour
         if (shopPanel) shopPanel.SetActive(false);
         if (overPanel) overPanel.SetActive(false);
         if (hudRoot) hudRoot.SetActive(false);
-        if (highText) highText.text = _high > 0 ? "Nejlepší skóre: " + _high : "";
+        if (highText)
+        {
+            highText.text = _high > 0 ? "Nejlepší skóre: " + _high : "";
+            highText.gameObject.SetActive(_high > 0);
+        }
         if (player) player.gameObject.SetActive(false);
         ClearWorld();
     }
